@@ -91,4 +91,38 @@ real_u32_prec_error:
 
   return buf;
 }
+
+char *bcd_u8(char *buf, size_t buf_sz, uint8_t value)
+{
+  if (buf_sz > 2) {
+    buf[0] = (char)((value >> 4) + 0x30);
+    buf[1] = (char)((value & 7) + 0x30);
+    buf[2] = 0;
+  } else if (buf_sz > 1) {
+    buf[0] = '?';
+    buf[1] = 0;
+  } else if (buf_sz) {
+    buf[0] = 0;
+  }
+  return buf;
+}
+
+char *bcd_u16(char *buf, size_t buf_sz, uint16_t value)
+{
+  if (buf_sz > 4) {
+
+    buf[0] = (char)((value >> 12) + 0x30);
+    buf[1] = (char)(((value >> 8) & 0x07) + 0x30);
+    buf[2] = (char)(((value >> 4) & 0x07) + 0x30);
+    buf[3] = (char)((value & 0x07) + 0x30);
+    buf[4] = 0;
+
+  } else if (buf_sz > 1) {
+    buf[0] = '?';
+    buf[1] = 0;
+  } else if (buf_sz)
+    buf[0] = 0;
+
+  return buf;
+}
 // END RS485 number types

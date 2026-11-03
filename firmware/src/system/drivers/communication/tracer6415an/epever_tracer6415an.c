@@ -569,11 +569,13 @@ static void rs485_epever_tracer6415an_setting_parameters_receive(int status, MB_
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(float_voltage)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(boost_reconnect_voltage)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(low_voltage_reconnect)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(under_voltage_recover)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(under_voltage_warning)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(low_voltage_disconnect)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(dischanging_limit_voltage, 0x9013 - 0x900E)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(real_time_clock_A)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(real_time_clock_B)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(real_time_clock_C)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(battery_temperature_warning_upper_limit)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(battery_temperature_warning_lower_limit)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(controller_inner_temperature_upper_limit)
@@ -696,6 +698,35 @@ typedef struct ep_tracer6415an_setting_parameters_t {
 } EP_TRACER6415AN_SETTING_PARAMETERS;
 */
 
+static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, size_t buf_sz)
+{
+  // Y M  | D  H  | M  S
+  //26 11 | 03 13 | 54 02 = 12 chars + 1 = 13 chars
+  //261103135402
+
+  if (buf_sz > 12) {
+    char *ptr = buf;
+
+    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_A);
+    ptr += 4;
+    buf_sz -= 4;
+
+    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_B);
+    ptr += 4;
+    buf_sz -= 4;
+
+    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_C);
+
+  } else if (buf_sz > 1) {
+    buf[0] = '?';
+    buf[1] = 0;
+  } else if (buf_sz) {
+    buf[0] = 0;
+  }
+
+  return (const char *)buf;
+}
+
 static const char *_rs485_epever_tracer6415an_setting_parameters_battery_type(uint16_t value)
 {
   const char *_battery_type_ls[] = {
@@ -722,6 +753,11 @@ FUNC_AS_JSON(
   char float_voltage[REAL_FROM_U32_TRACER6415AN_PREC];
   char boost_reconnect_voltage[REAL_FROM_U32_TRACER6415AN_PREC];
   char low_voltage_reconnect[REAL_FROM_U32_TRACER6415AN_PREC];
+  char under_voltage_recover[REAL_FROM_U32_TRACER6415AN_PREC];
+  char under_voltage_warning[REAL_FROM_U32_TRACER6415AN_PREC];
+  char low_voltage_disconnect[REAL_FROM_U32_TRACER6415AN_PREC];
+  char dischanging_limit_voltage[REAL_FROM_U32_TRACER6415AN_PREC];
+  char rtc[RTC_STR_SIZE];
   ,
   E_EPEVER_TRACER_6415AN_SETTING_PARAMETERS,
   "{"
@@ -736,6 +772,11 @@ FUNC_AS_JSON(
   "  \"FloatVoltage\": %s,"
   "  \"BoostReconnectVoltage\": %s,"
   "  \"LowVoltageReconnect\": %s,"
+  "  \"UnderVoltageRecover\": %s,"
+  "  \"UnderVoltageWarning\": %s,"
+  "  \"LowVoltageDisconnect\": %s,"
+  "  \"DischangingLimitVoltage\": %s,"
+  "  \"RTC\": %s,"
   "}"
   ,
   _rs485_epever_tracer6415an_setting_parameters_battery_type(epever_tracer6415an_setting_parameters_record.battery_type),
@@ -748,6 +789,11 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, boost_voltage, 100),
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, float_voltage, 100),
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, boost_reconnect_voltage, 100),
-  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, low_voltage_reconnect, 100)
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, low_voltage_reconnect, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, under_voltage_recover, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, under_voltage_warning, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, low_voltage_disconnect, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, dischanging_limit_voltage, 100),
+  _rs485_epever_tracer6415an_setting_parameters_rtc(rtc, sizeof(rtc))
 )
 #undef REAL_FROM_U32

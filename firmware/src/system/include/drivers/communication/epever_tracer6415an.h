@@ -102,10 +102,12 @@ typedef struct ep_tracer6415an_setting_parameters_t {
   uint16_t boost_reconnect_voltage;
   uint16_t low_voltage_reconnect;
   uint16_t under_voltage_warning;
+  uint16_t under_voltage_recover;
   uint16_t low_voltage_disconnect;
   uint16_t dischanging_limit_voltage;
-  uint32_t real_time_clock_A;
-  uint32_t real_time_clock_B;
+  uint16_t real_time_clock_A;
+  uint16_t real_time_clock_B;
+  uint16_t real_time_clock_C;
   uint16_t battery_temperature_warning_upper_limit;
   uint16_t battery_temperature_warning_lower_limit;
   uint16_t controller_inner_temperature_upper_limit;
