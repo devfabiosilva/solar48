@@ -707,7 +707,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, 
   if (buf_sz > 12) {
     char *ptr = buf;
 
-    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_A);
+    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_C);
     ptr += 4;
     buf_sz -= 4;
 
@@ -715,7 +715,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, 
     ptr += 4;
     buf_sz -= 4;
 
-    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_C);
+    bcd_u16(ptr, buf_sz, epever_tracer6415an_setting_parameters_record.real_time_clock_A);
 
   } else if (buf_sz > 1) {
     buf[0] = '?';
