@@ -536,8 +536,6 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_statistical_parameters_record, battery_current, 100)
 )
 
-
-
 static EP_TRACER6415AN_SETTING_PARAMETERS epever_tracer6415an_setting_parameters_record =  {0};
 //
 static epever_tracer6415an_setting_parameters_cb tracer6415an_setting_parameters_cb = NULL;
@@ -579,12 +577,12 @@ static void rs485_epever_tracer6415an_setting_parameters_receive(int status, MB_
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(battery_temperature_warning_upper_limit)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(battery_temperature_warning_lower_limit)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(controller_inner_temperature_upper_limit)
-        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(controller_inner_temperature_lower_limit)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(controller_inner_temperature_upper_limit_recover)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(day_time_threshold_vold)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(light_signal_startup_night_delay_time)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(light_time_threshold_volt)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(light_signal_close_day_delay_time, 0x903D - 0x9021)
-        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(load_controlling_nodes)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(load_controlling_modes)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(working_time_lenght_1)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(working_time_lenght_2, 0x9042 - 0x903F)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(turn_on_timer_1_A)
@@ -644,59 +642,6 @@ int rs485_epever_tracer6415an_setting_parameters(epever_tracer6415an_setting_par
 
   return epever_tracer6415an_err;
 }
-/*
-typedef struct ep_tracer6415an_setting_parameters_t {
-  uint16_t battey_type;
-  uint16_t battery_capacity;
-  uint16_t temperature_compensation_coeficient;
-  uint16_t high_volt_disconnect;
-  uint16_t changing_limit_voltage;
-  uint16_t over_voltage_reconnect;
-  uint16_t equalization_voltage;
-  uint16_t boost_voltage;
-  uint16_t float_voltage;
-  uint16_t boost_reconnect_voltage;
-  uint16_t low_voltage_reconnect;
-  uint16_t under_voltage_warning;
-  uint16_t low_voltage_disconnect;
-  uint16_t dischanging_limit_voltage;
-  uint32_t real_time_clock_A;
-  uint32_t real_time_clock_B;
-  uint16_t battery_temperature_warning_upper_limit;
-  uint16_t battery_temperature_warning_lower_limit;
-  uint16_t controller_inner_temperature_upper_limit;
-  uint16_t controller_inner_temperature_lower_limit;
-  uint16_t day_time_threshold_vold;
-  uint16_t light_signal_startup_night_delay_time;
-  uint16_t light_time_threshold_volt;
-  uint16_t light_signal_close_day_delay_time;
-  uint16_t load_controlling_nodes;
-  uint16_t working_time_lenght_1;
-  uint16_t working_time_lenght_2;
-  uint16_t turn_on_timer_1_A;
-  uint16_t turn_on_timer_1_B;
-  uint16_t turn_on_timer_1_C;
-  uint16_t turn_off_timer_1_A;
-  uint16_t turn_off_timer_1_B;
-  uint16_t turn_off_timer_1_C;
-  uint16_t turn_on_timer_2_A;
-  uint16_t turn_on_timer_2_B;
-  uint16_t turn_on_timer_2_C;
-  uint16_t turn_off_timer_2_A;
-  uint16_t turn_off_timer_2_B;
-  uint16_t turn_off_timer_2_C;
-  uint16_t backlight_time;
-  uint16_t lenght_of_time;
-  uint16_t device_configure_of_main_power_supply;
-  uint16_t battery_rated_voltage_code;
-  uint16_t default_load_on_off_in_manual_mode;
-  uint16_t equalize_duration;
-  uint16_t boost_duration;
-  uint16_t discharge_percentage;
-  uint16_t charging_percentage;
-  uint16_t management_modes_of_battery_charging_and_discharging;
-} EP_TRACER6415AN_SETTING_PARAMETERS;
-*/
 
 static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, size_t buf_sz)
 {
@@ -741,6 +686,21 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_battery_type(ui
   return ((value & 3) == value)?_battery_type_ls[value]:"Unknown battery type";
 }
 
+static const char *_rs485_epever_tracer6415an_setting_parameters__load_controlling_modes(uint16_t value)
+{
+  const char *_load_controlling_modes[] = {
+    "Manual Control",
+    "Light ON/OFF",
+    "Light ON+ Timer/",
+    "Time Control"
+  };
+  _Static_assert(sizeof(_load_controlling_modes)/sizeof(const char *) == 4, "_load_controlling_modes must have 4 elements");
+
+  return ((value & 3) == value)?_load_controlling_modes[value]:"Unknown load controlling modes";
+}
+
+
+
 FUNC_AS_JSON(
   //TODO IMPLEMENT
   rs485_epever_tracer6415an_setting_parameters,
@@ -758,6 +718,14 @@ FUNC_AS_JSON(
   char low_voltage_disconnect[REAL_FROM_U32_TRACER6415AN_PREC];
   char dischanging_limit_voltage[REAL_FROM_U32_TRACER6415AN_PREC];
   char rtc[RTC_STR_SIZE];
+  char battery_temperature_warning_upper_limit[REAL_FROM_U32_TRACER6415AN_PREC];
+  char battery_temperature_warning_lower_limit[REAL_FROM_U32_TRACER6415AN_PREC];
+  char controller_inner_temperature_upper_limit[REAL_FROM_U32_TRACER6415AN_PREC];
+  char controller_inner_temperature_upper_limit_recover[REAL_FROM_U32_TRACER6415AN_PREC];
+  char day_time_threshold_vold[REAL_FROM_U32_TRACER6415AN_PREC];
+  char light_time_threshold_volt[REAL_FROM_U32_TRACER6415AN_PREC];
+  char working_time_lenght_1[RTC_STR_HOUR_MINUTE_SIZE];
+  char working_time_lenght_2[RTC_STR_HOUR_MINUTE_SIZE];
   ,
   E_EPEVER_TRACER_6415AN_SETTING_PARAMETERS,
   "{"
@@ -777,6 +745,17 @@ FUNC_AS_JSON(
   "  \"LowVoltageDisconnect\": %s,"
   "  \"DischangingLimitVoltage\": %s,"
   "  \"RTC\": %s,"
+  "  \"BattTempWarnUpperLimit\": %s,"
+  "  \"BattTempWarnLowerLimit\": %s,"
+  "  \"ControllerInnerTempUpperLimit\": %s,"
+  "  \"ControllerInnerTempUpperLimitRecover\": %s,"
+  "  \"DTTV\": %s"
+  "  \"LightSignalStartupNightDelayTime\": %u,"
+  "  \"NTTV\": %s,"
+  "  \"LightSignalCloseDayDelayTime\": %u,"
+  "  \"LoadControllingModes\": %s,"
+  "  \"WorkingTimeLenght1\": %s,"
+  "  \"WorkingTimeLenght2\": %s,"
   "}"
   ,
   _rs485_epever_tracer6415an_setting_parameters_battery_type(epever_tracer6415an_setting_parameters_record.battery_type),
@@ -794,6 +773,17 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, under_voltage_warning, 100),
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, low_voltage_disconnect, 100),
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, dischanging_limit_voltage, 100),
-  _rs485_epever_tracer6415an_setting_parameters_rtc(rtc, sizeof(rtc))
+  _rs485_epever_tracer6415an_setting_parameters_rtc(rtc, sizeof(rtc)),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, battery_temperature_warning_upper_limit, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, battery_temperature_warning_lower_limit, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, controller_inner_temperature_upper_limit, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, controller_inner_temperature_upper_limit_recover, 100),
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, day_time_threshold_vold, 100),
+  (int)epever_tracer6415an_setting_parameters_record.light_signal_startup_night_delay_time,
+  REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, light_time_threshold_volt, 100),
+  (int)epever_tracer6415an_setting_parameters_record.light_signal_close_day_delay_time,
+  _rs485_epever_tracer6415an_setting_parameters__load_controlling_modes(epever_tracer6415an_setting_parameters_record.load_controlling_modes),
+  bcd_u16(working_time_lenght_1, sizeof(working_time_lenght_1), epever_tracer6415an_setting_parameters_record.working_time_lenght_1),
+  bcd_u16(working_time_lenght_1, sizeof(working_time_lenght_2), epever_tracer6415an_setting_parameters_record.working_time_lenght_2)
 )
 #undef REAL_FROM_U32

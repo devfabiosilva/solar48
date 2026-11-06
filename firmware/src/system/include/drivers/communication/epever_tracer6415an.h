@@ -111,12 +111,12 @@ typedef struct ep_tracer6415an_setting_parameters_t {
   uint16_t battery_temperature_warning_upper_limit;
   uint16_t battery_temperature_warning_lower_limit;
   uint16_t controller_inner_temperature_upper_limit;
-  uint16_t controller_inner_temperature_lower_limit;
+  uint16_t controller_inner_temperature_upper_limit_recover;
   uint16_t day_time_threshold_vold;
   uint16_t light_signal_startup_night_delay_time;
   uint16_t light_time_threshold_volt;
   uint16_t light_signal_close_day_delay_time;
-  uint16_t load_controlling_nodes;
+  uint16_t load_controlling_modes;
   uint16_t working_time_lenght_1;
   uint16_t working_time_lenght_2;
   uint16_t turn_on_timer_1_A;
