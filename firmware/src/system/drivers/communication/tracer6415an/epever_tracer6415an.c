@@ -583,8 +583,8 @@ static void rs485_epever_tracer6415an_setting_parameters_receive(int status, MB_
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(light_time_threshold_volt)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(light_signal_close_day_delay_time, 0x903D - 0x9021)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(load_controlling_modes)
-        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(working_time_lenght_1)
-        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(working_time_lenght_2, 0x9042 - 0x903F)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(working_time_length_1)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(working_time_length_2, 0x9042 - 0x903F)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(turn_on_timer_1_A)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(turn_on_timer_1_B)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(turn_on_timer_1_C)
@@ -699,7 +699,32 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__load_controlli
   return ((value & 3) == value)?_load_controlling_modes[value]:"Unknown load controlling modes";
 }
 
+static const char *_rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(char *buf, size_t buf_sz, uint16_t sec, uint16_t min, uint16_t hour)
+{
+  // hhmmss
+  // total >= 7
+  if (buf_sz > 6) {
+    char *ptr = buf;
 
+    bcd_u8(ptr, buf_sz, hour);
+    ptr += 2;
+    buf_sz -= 2;
+
+    bcd_u8(ptr, buf_sz, min);
+    ptr += 2;
+    buf_sz -= 2;
+
+    bcd_u8(ptr, buf_sz, sec);
+
+  } else if (buf_sz > 1) {
+    buf[0] = '?';
+    buf[1] = 0;
+  } else if (buf_sz) {
+    buf[0] = 0;
+  }
+
+  return (const char *)buf;
+}
 
 FUNC_AS_JSON(
   //TODO IMPLEMENT
@@ -724,8 +749,12 @@ FUNC_AS_JSON(
   char controller_inner_temperature_upper_limit_recover[REAL_FROM_U32_TRACER6415AN_PREC];
   char day_time_threshold_vold[REAL_FROM_U32_TRACER6415AN_PREC];
   char light_time_threshold_volt[REAL_FROM_U32_TRACER6415AN_PREC];
-  char working_time_lenght_1[RTC_STR_HOUR_MINUTE_SIZE];
-  char working_time_lenght_2[RTC_STR_HOUR_MINUTE_SIZE];
+  char working_time_length_1[RTC_STR_HOUR_MINUTE_SIZE];
+  char working_time_length_2[RTC_STR_HOUR_MINUTE_SIZE];
+  char turn_on_timer_1[TURN_ON_TIME_X_SZ];
+  char turn_off_timer_1[TURN_ON_TIME_X_SZ];
+  char turn_on_timer_2[TURN_ON_TIME_X_SZ];
+  char turn_off_timer_2[TURN_ON_TIME_X_SZ];
   ,
   E_EPEVER_TRACER_6415AN_SETTING_PARAMETERS,
   "{"
@@ -754,8 +783,12 @@ FUNC_AS_JSON(
   "  \"NTTV\": %s,"
   "  \"LightSignalCloseDayDelayTime\": %u,"
   "  \"LoadControllingModes\": %s,"
-  "  \"WorkingTimeLenght1\": %s,"
-  "  \"WorkingTimeLenght2\": %s,"
+  "  \"WorkingTimeLength1\": %s,"
+  "  \"WorkingTimeLength2\": %s,"
+  "  \"TurnOnTiming1\": %s,"
+  "  \"TurnOffTiming1\": %s,"
+  "  \"TurnOnTiming2\": %s,"
+  "  \"TurnOffTiming2\": %s,"
   "}"
   ,
   _rs485_epever_tracer6415an_setting_parameters_battery_type(epever_tracer6415an_setting_parameters_record.battery_type),
@@ -783,7 +816,35 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_setting_parameters_record, light_time_threshold_volt, 100),
   (int)epever_tracer6415an_setting_parameters_record.light_signal_close_day_delay_time,
   _rs485_epever_tracer6415an_setting_parameters__load_controlling_modes(epever_tracer6415an_setting_parameters_record.load_controlling_modes),
-  bcd_u16(working_time_lenght_1, sizeof(working_time_lenght_1), epever_tracer6415an_setting_parameters_record.working_time_lenght_1),
-  bcd_u16(working_time_lenght_1, sizeof(working_time_lenght_2), epever_tracer6415an_setting_parameters_record.working_time_lenght_2)
+  bcd_u16(working_time_length_1, sizeof(working_time_length_1), epever_tracer6415an_setting_parameters_record.working_time_length_1),
+  bcd_u16(working_time_length_1, sizeof(working_time_length_2), epever_tracer6415an_setting_parameters_record.working_time_length_2),
+  _rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(
+    turn_on_timer_1,
+    sizeof(turn_on_timer_1),
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_1_A,
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_1_B,
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_1_B
+  ),
+  _rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(
+    turn_off_timer_1,
+    sizeof(turn_off_timer_1),
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_1_A,
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_1_B,
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_1_B
+  ),
+  _rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(
+    turn_on_timer_2,
+    sizeof(turn_on_timer_2),
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_2_A,
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_2_B,
+    epever_tracer6415an_setting_parameters_record.turn_on_timer_2_B
+  ),
+  _rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(
+    turn_off_timer_2,
+    sizeof(turn_off_timer_2),
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_2_A,
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_2_B,
+    epever_tracer6415an_setting_parameters_record.turn_off_timer_2_B
+  )
 )
 #undef REAL_FROM_U32

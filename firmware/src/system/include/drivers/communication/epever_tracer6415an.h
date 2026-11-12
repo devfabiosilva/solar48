@@ -117,8 +117,8 @@ typedef struct ep_tracer6415an_setting_parameters_t {
   uint16_t light_time_threshold_volt;
   uint16_t light_signal_close_day_delay_time;
   uint16_t load_controlling_modes;
-  uint16_t working_time_lenght_1;
-  uint16_t working_time_lenght_2;
+  uint16_t working_time_length_1;
+  uint16_t working_time_length_2;
   uint16_t turn_on_timer_1_A;
   uint16_t turn_on_timer_1_B;
   uint16_t turn_on_timer_1_C;
