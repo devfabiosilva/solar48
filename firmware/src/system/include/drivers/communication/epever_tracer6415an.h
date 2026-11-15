@@ -132,7 +132,7 @@ typedef struct ep_tracer6415an_setting_parameters_t {
   uint16_t turn_off_timer_2_B;
   uint16_t turn_off_timer_2_C;
   uint16_t backlight_time;
-  uint16_t lenght_of_time;
+  uint16_t lenght_of_night;
   uint16_t device_configure_of_main_power_supply;
   uint16_t battery_rated_voltage_code;
   uint16_t default_load_on_off_in_manual_mode;

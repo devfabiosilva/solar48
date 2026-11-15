@@ -598,7 +598,7 @@ static void rs485_epever_tracer6415an_setting_parameters_receive(int status, MB_
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(turn_off_timer_2_B)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(turn_off_timer_2_C, 0x9063 - 0x904D)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(backlight_time, 0x9065 - 0x9063)
-        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(lenght_of_time)
+        TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(lenght_of_night)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(device_configure_of_main_power_supply)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE_U16(battery_rated_voltage_code, 0x906A - 0x9067)
         TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(default_load_on_off_in_manual_mode)
@@ -726,6 +726,43 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__turn_xx_timing
   return (const char *)buf;
 }
 
+static const char *_rs485_epever_tracer6415an_setting_parameters__device_configure_of_main_power_supply(uint16_t value)
+{
+  static const char *device_configure_of_main_power_supply[] = {
+    "Battery is main",
+    "AC-DC power mainly"
+  };
+  --value;
+  return ((value & 1) == value)?device_configure_of_main_power_supply[value]:"Unknown power supply";
+}
+
+static const char *_rs485_epever_tracer6415an_setting_parameters__battery_rated_voltage_code(uint16_t value)
+{
+  static const char *battery_rated_voltage_code[] = {
+    "12", "24", "36", "48", "60", "110", "120", "220", "240" 
+  };
+
+  return ((size_t)value < sizeof(battery_rated_voltage_code)/sizeof(battery_rated_voltage_code[0]))?battery_rated_voltage_code[value]:"Invalid Battery Rated Voltage Code";
+}
+
+static const char *_rs485_epever_tracer6415an_setting_parameters__default_load_in_manual_mode(uint16_t value)
+{
+  static const char *default_load_in_manual_mode[] = {
+    "OFF", "ON" 
+  };
+
+  return ((value & 1) == value)?default_load_in_manual_mode[value]:"Unknown default_load_in_manual_mode";
+}
+
+static const char *_rs485_epever_tracer6415an_setting_parameters__management_modes_of_battery_charging_and_discharging(uint16_t value)
+{
+  static const char *management_modes_of_battery_charging_and_discharging[] = {
+    "voltage compensation", "SOC" 
+  };
+
+  return ((value & 1) == value)?management_modes_of_battery_charging_and_discharging[value]:"Unknown management_modes_of_battery_charging_and_discharging";
+}
+
 FUNC_AS_JSON(
   //TODO IMPLEMENT
   rs485_epever_tracer6415an_setting_parameters,
@@ -755,10 +792,11 @@ FUNC_AS_JSON(
   char turn_off_timer_1[TURN_ON_TIME_X_SZ];
   char turn_on_timer_2[TURN_ON_TIME_X_SZ];
   char turn_off_timer_2[TURN_ON_TIME_X_SZ];
+  char lenght_of_night[RTC_STR_HOUR_MINUTE_SIZE];
   ,
   E_EPEVER_TRACER_6415AN_SETTING_PARAMETERS,
   "{"
-  "  \"BatteryType\": %s,"
+  "  \"BatteryType\": \"%s\","
   "  \"BatteryCapacity\": %d,"
   "  \"BatteryCompCoeff\": %s,"
   "  \"HighVoltDisconnect\": %s,"
@@ -782,13 +820,23 @@ FUNC_AS_JSON(
   "  \"LightSignalStartupNightDelayTime\": %u,"
   "  \"NTTV\": %s,"
   "  \"LightSignalCloseDayDelayTime\": %u,"
-  "  \"LoadControllingModes\": %s,"
+  "  \"LoadControllingModes\": \"%s\","
   "  \"WorkingTimeLength1\": %s,"
   "  \"WorkingTimeLength2\": %s,"
   "  \"TurnOnTiming1\": %s,"
   "  \"TurnOffTiming1\": %s,"
   "  \"TurnOnTiming2\": %s,"
   "  \"TurnOffTiming2\": %s,"
+  "  \"BackligthTime\": %d,"
+  "  \"LengthOfNight\": %s,"
+  "  \"DeviceConfigureOfMainPowerSupply\": \"%s\","
+  "  \"BatteryRatedVoltageCode\": %s,"
+  "  \"DefaultLoadInManualMode\": %s,"
+  "  \"EqualizeDuration\": %d,"
+  "  \"BoostDuration\": %d,"
+  "  \"DischargingPercentage\": %d,"
+  "  \"ChargingPercentage\": %d,"
+  "  \"ManagementModesOfBatteryChargingAndDischarging\": \"%s\""
   "}"
   ,
   _rs485_epever_tracer6415an_setting_parameters_battery_type(epever_tracer6415an_setting_parameters_record.battery_type),
@@ -845,6 +893,24 @@ FUNC_AS_JSON(
     epever_tracer6415an_setting_parameters_record.turn_off_timer_2_A,
     epever_tracer6415an_setting_parameters_record.turn_off_timer_2_B,
     epever_tracer6415an_setting_parameters_record.turn_off_timer_2_B
+  ),
+  (int)epever_tracer6415an_setting_parameters_record.backlight_time,
+  bcd_u16(lenght_of_night, sizeof(lenght_of_night), epever_tracer6415an_setting_parameters_record.lenght_of_night),
+  _rs485_epever_tracer6415an_setting_parameters__device_configure_of_main_power_supply(
+    epever_tracer6415an_setting_parameters_record.device_configure_of_main_power_supply
+  ),
+  _rs485_epever_tracer6415an_setting_parameters__battery_rated_voltage_code(
+    epever_tracer6415an_setting_parameters_record.battery_rated_voltage_code
+  ),
+  _rs485_epever_tracer6415an_setting_parameters__default_load_in_manual_mode(
+    epever_tracer6415an_setting_parameters_record.default_load_on_off_in_manual_mode
+  ),
+  (int)epever_tracer6415an_setting_parameters_record.equalize_duration,
+  (int)epever_tracer6415an_setting_parameters_record.boost_duration,
+  (int)epever_tracer6415an_setting_parameters_record.discharge_percentage,
+  (int)epever_tracer6415an_setting_parameters_record.charging_percentage,
+  _rs485_epever_tracer6415an_setting_parameters__management_modes_of_battery_charging_and_discharging(
+    epever_tracer6415an_setting_parameters_record.management_modes_of_battery_charging_and_discharging
   )
 )
 #undef REAL_FROM_U32
