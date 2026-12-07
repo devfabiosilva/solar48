@@ -672,7 +672,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, 
   return (const char *)buf;
 }
 #define _SELECT_ITEM(name, on_error) \
-  return ((size_t)value < (sizeof(name)/sizeof(name[0])))?name[0]:on_error;
+  return ((size_t)value < (sizeof(name)/sizeof(name[0])))?name[(size_t)value]:on_error;
 
 static const char *_rs485_epever_tracer6415an_setting_parameters_battery_type(uint16_t value)
 {
