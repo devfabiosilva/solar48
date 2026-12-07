@@ -671,6 +671,8 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_rtc(char *buf, 
 
   return (const char *)buf;
 }
+#define _SELECT_ITEM(name, on_error) \
+  return ((size_t)value < (sizeof(name)/sizeof(name[0])))?name[0]:on_error;
 
 static const char *_rs485_epever_tracer6415an_setting_parameters_battery_type(uint16_t value)
 {
@@ -683,7 +685,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters_battery_type(ui
 
   _Static_assert(sizeof(_battery_type_ls)/sizeof(const char *) == 4, "_battery_type_ls must have 4 elements");
 
-  return ((value & 3) == value)?_battery_type_ls[value]:"Unknown battery type";
+  _SELECT_ITEM(_battery_type_ls, "Unknown battery type")
 }
 
 static const char *_rs485_epever_tracer6415an_setting_parameters__load_controlling_modes(uint16_t value)
@@ -696,7 +698,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__load_controlli
   };
   _Static_assert(sizeof(_load_controlling_modes)/sizeof(const char *) == 4, "_load_controlling_modes must have 4 elements");
 
-  return ((value & 3) == value)?_load_controlling_modes[value]:"Unknown load controlling modes";
+  _SELECT_ITEM(_load_controlling_modes, "Unknown load controlling modes")
 }
 
 static const char *_rs485_epever_tracer6415an_setting_parameters__turn_xx_timing(char *buf, size_t buf_sz, uint16_t sec, uint16_t min, uint16_t hour)
@@ -733,7 +735,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__device_configu
     "AC-DC power mainly"
   };
   --value;
-  return ((value & 1) == value)?device_configure_of_main_power_supply[value]:"Unknown power supply";
+  _SELECT_ITEM(device_configure_of_main_power_supply, "Unknown power supply")
 }
 
 static const char *_rs485_epever_tracer6415an_setting_parameters__battery_rated_voltage_code(uint16_t value)
@@ -742,7 +744,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__battery_rated_
     "12", "24", "36", "48", "60", "110", "120", "220", "240" 
   };
 
-  return ((size_t)value < sizeof(battery_rated_voltage_code)/sizeof(battery_rated_voltage_code[0]))?battery_rated_voltage_code[value]:"Invalid Battery Rated Voltage Code";
+  _SELECT_ITEM(battery_rated_voltage_code, "Invalid Battery Rated Voltage Code")
 }
 
 static const char *_rs485_epever_tracer6415an_setting_parameters__default_load_in_manual_mode(uint16_t value)
@@ -751,7 +753,7 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__default_load_i
     "OFF", "ON" 
   };
 
-  return ((value & 1) == value)?default_load_in_manual_mode[value]:"Unknown default_load_in_manual_mode";
+  _SELECT_ITEM(default_load_in_manual_mode, "Unknown default_load_in_manual_mode")
 }
 
 static const char *_rs485_epever_tracer6415an_setting_parameters__management_modes_of_battery_charging_and_discharging(uint16_t value)
@@ -760,11 +762,10 @@ static const char *_rs485_epever_tracer6415an_setting_parameters__management_mod
     "voltage compensation", "SOC" 
   };
 
-  return ((value & 1) == value)?management_modes_of_battery_charging_and_discharging[value]:"Unknown management_modes_of_battery_charging_and_discharging";
+  _SELECT_ITEM(management_modes_of_battery_charging_and_discharging, "Unknown management_modes_of_battery_charging_and_discharging")
 }
 
 FUNC_AS_JSON(
-  //TODO IMPLEMENT
   rs485_epever_tracer6415an_setting_parameters,
   char temperature_compensation_coeficient[REAL_FROM_U32_TRACER6415AN_PREC];
   char high_volt_disconnect[REAL_FROM_U32_TRACER6415AN_PREC];
@@ -913,4 +914,6 @@ FUNC_AS_JSON(
     epever_tracer6415an_setting_parameters_record.management_modes_of_battery_charging_and_discharging
   )
 )
+
+#undef _SELECT_ITEM
 #undef REAL_FROM_U32
