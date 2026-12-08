@@ -20,7 +20,7 @@ typedef struct ep_tracer6415an_rated_datum_t {
 #define RATED_DATUM_INITIAL_ADDRESS 0x3000
 #define RATED_DATUM_END_ADDRESS 0x300E
 _Static_assert(RATED_DATUM_END_ADDRESS > RATED_DATUM_INITIAL_ADDRESS, "Wrong start/end RATED_DATUM address range");
-#define EP_TRACER6415AN_RATED_DATUM_ELEMENTS (RATED_DATUM_END_ADDRESS - RATED_DATUM_INITIAL_ADDRESS) // 14 = from 0x3000 to 0x300E
+#define EP_TRACER6415AN_RATED_DATUM_ELEMENTS (RATED_DATUM_END_ADDRESS - RATED_DATUM_INITIAL_ADDRESS + 1) // 15 = from 0x3000 to 0x300E
 
 typedef void (*epever_tracer6415an_read_rated_datum_cb)(int *, EP_TRACER6415AN_RATED_DATUM *);
 
@@ -44,7 +44,7 @@ typedef struct ep_tracer6415an_real_time_data_t {
 #define EP_TRACER6415AN_REAL_TIME_DATA_INITIAL_ADDRESS 0x3100
 #define EP_TRACER6415AN_REAL_TIME_DATA_END_ADDRESS 0x311D
 _Static_assert(EP_TRACER6415AN_REAL_TIME_DATA_END_ADDRESS > EP_TRACER6415AN_REAL_TIME_DATA_INITIAL_ADDRESS, "Wrong start/end REAL_TIME_DATA address range");
-#define EP_TRACER6415AN_REAL_TIME_DATA_ELEMENTS (EP_TRACER6415AN_REAL_TIME_DATA_END_ADDRESS - EP_TRACER6415AN_REAL_TIME_DATA_INITIAL_ADDRESS)
+#define EP_TRACER6415AN_REAL_TIME_DATA_ELEMENTS (EP_TRACER6415AN_REAL_TIME_DATA_END_ADDRESS - EP_TRACER6415AN_REAL_TIME_DATA_INITIAL_ADDRESS + 1)
 
 typedef void (*epever_tracer6415an_real_time_data_cb)(int *, EP_TRACER6415AN_REAL_TIME_DATA *);
 int rs485_epever_tracer6415an_real_time_data(epever_tracer6415an_real_time_data_cb, uint32_t);
@@ -58,7 +58,7 @@ typedef struct ep_tracer6415an_real_time_status_t {
 #define EP_TRACER6415AN_REAL_TIME_STATUS_INITIAL_ADDRESS 0x3200
 #define EP_TRACER6415AN_REAL_TIME_STATUS_END_ADDRESS 0x3202
 _Static_assert(EP_TRACER6415AN_REAL_TIME_DATA_END_ADDRESS > EP_TRACER6415AN_REAL_TIME_DATA_INITIAL_ADDRESS, "Wrong start/end REAL_TIME_STATUS address range");
-#define EP_TRACER6415AN_REAL_TIME_STATUS_ELEMENTS (EP_TRACER6415AN_REAL_TIME_STATUS_END_ADDRESS - EP_TRACER6415AN_REAL_TIME_STATUS_INITIAL_ADDRESS)
+#define EP_TRACER6415AN_REAL_TIME_STATUS_ELEMENTS (EP_TRACER6415AN_REAL_TIME_STATUS_END_ADDRESS - EP_TRACER6415AN_REAL_TIME_STATUS_INITIAL_ADDRESS + 1)
 
 typedef void (*epever_tracer6415an_real_time_status_cb)(int *, EP_TRACER6415AN_REAL_TIME_STATUS *);
 int rs485_epever_tracer6415an_real_time_status(epever_tracer6415an_real_time_status_cb, uint32_t);
@@ -82,7 +82,7 @@ typedef struct ep_tracer6415an_statistical_parameters_t {
 #define EP_TRACER6415AN_STATISTICAL_PARAMETERS_INITIAL_ADDRESS 0x3300
 #define EP_TRACER6415AN_STATISTICAL_PARAMETERS_END_ADDRESS 0x331C
 _Static_assert(EP_TRACER6415AN_STATISTICAL_PARAMETERS_END_ADDRESS > EP_TRACER6415AN_STATISTICAL_PARAMETERS_INITIAL_ADDRESS, "Wrong start/end STATISTICAL_PARAMETERS address range");
-#define EP_TRACER6415AN_STATISTICAL_PARAMETERS_ELEMENTS (EP_TRACER6415AN_STATISTICAL_PARAMETERS_END_ADDRESS - EP_TRACER6415AN_STATISTICAL_PARAMETERS_INITIAL_ADDRESS)
+#define EP_TRACER6415AN_STATISTICAL_PARAMETERS_ELEMENTS (EP_TRACER6415AN_STATISTICAL_PARAMETERS_END_ADDRESS - EP_TRACER6415AN_STATISTICAL_PARAMETERS_INITIAL_ADDRESS + 1)
 
 typedef void (*epever_tracer6415an_statistical_parameters_cb)(int *, EP_TRACER6415AN_STATISTICAL_PARAMETERS *);
 int rs485_epever_tracer6415an_statistical_parameters(epever_tracer6415an_statistical_parameters_cb, uint32_t);
@@ -145,13 +145,41 @@ typedef struct ep_tracer6415an_setting_parameters_t {
 #define EP_TRACER6415AN_SETTING_PARAMETERS_INITIAL_ADDRESS 0x9000
 #define EP_TRACER6415AN_SETTING_PARAMETERS_END_ADDRESS 0x9070
 _Static_assert(EP_TRACER6415AN_SETTING_PARAMETERS_END_ADDRESS > EP_TRACER6415AN_SETTING_PARAMETERS_INITIAL_ADDRESS, "Wrong start/end SETTING_PARAMETERS address range");
-#define EP_TRACER6415AN_SETTING_PARAMETERS_ELEMENTS (EP_TRACER6415AN_SETTING_PARAMETERS_END_ADDRESS - EP_TRACER6415AN_SETTING_PARAMETERS_INITIAL_ADDRESS)
+#define EP_TRACER6415AN_SETTING_PARAMETERS_ELEMENTS (EP_TRACER6415AN_SETTING_PARAMETERS_END_ADDRESS - EP_TRACER6415AN_SETTING_PARAMETERS_INITIAL_ADDRESS + 1)
+
+//Switch Value (Read and Write)
+//Read Coils (0x01) and Write Single Coil(0x05)
+// USED FOR WRITING SINGLE COIL
+struct ep_switch_values_t {
+  uint16_t charging_device;
+  uint16_t output_control_mode;
+  uint16_t manual_control_the_load;
+  uint16_t default_control_the_load;
+  uint16_t enable_load_test_mode;
+  uint16_t force_the_load;
+  uint16_t restore_system_default;
+  uint16_t clear_generating_electricity_stat;
+};
+typedef struct {
+  union {
+    uint8_t _read[3]; // Reads 21 coils (3 bytes)
+    struct ep_switch_values_t _write;
+  };
+} EP_TRACER6415AN_SWITCH_VALUES;
+#define EP_SWITCH_VALUES_INITIAL_ADDRESS 0x0000
+#define EP_SWITCH_VALUES_END_ADDRESS 0x0014
+_Static_assert(EP_SWITCH_VALUES_END_ADDRESS > EP_SWITCH_VALUES_INITIAL_ADDRESS, "Wrong start/end EP_SWITCH_VALUES address range");
+#define EP_SWITCH_VALUES_ELEMENTS (EP_SWITCH_VALUES_INITIAL_ADDRESS - EP_SWITCH_VALUES_END_ADDRESS + 1)
+#define EP_SWITCH_VALUES_READ_ELEMENTS ((EP_SWITCH_VALUES_ELEMENTS / 8) + (EP_SWITCH_VALUES_ELEMENTS % 8))
 
 typedef void (*epever_tracer6415an_statistical_parameters_cb)(int *, EP_TRACER6415AN_STATISTICAL_PARAMETERS *);
 int rs485_epever_tracer6415an_statistical_parameters(epever_tracer6415an_statistical_parameters_cb, uint32_t);
 
 typedef void (*epever_tracer6415an_setting_parameters_cb)(int *, EP_TRACER6415AN_SETTING_PARAMETERS *);
 int rs485_epever_tracer6415an_setting_parameters(epever_tracer6415an_setting_parameters_cb, uint32_t);
+
+typedef void (*epever_tracer6415an_switch_values_cb)(int *, EP_TRACER6415AN_SWITCH_VALUES *);
+int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb, uint32_t);
 
 char *rs485_epever_tracer6415an_read_rated_datum_as_json(char *, size_t, int *);
 char *rs485_epever_tracer6415an_real_time_data_as_json(char *, size_t, int *);

@@ -444,7 +444,7 @@ CMD_BEGIN_ARG(ctf_ep2000)
         goto ctf_ep2000_cmd_error;
       }
     } else if ARG_COMPARE("w0", 0) {
-      err = write_ep2000_clear_faults(WRITE_COIL_OFF, _read_write_ctf_ep2000_callback, EPEVER_IP2000_TIMEOUT);
+      err = write_ep2000_clear_faults(COIL_OFF, _read_write_ctf_ep2000_callback, EPEVER_IP2000_TIMEOUT);
       if (err == 0)
         msg = "Writting OFF on EPEVER 2000 Clear the faults coil ...\n";
       else {
@@ -452,7 +452,7 @@ CMD_BEGIN_ARG(ctf_ep2000)
         goto ctf_ep2000_cmd_error;
       }
     } else if ARG_COMPARE("w1", 0) {
-      err = write_ep2000_clear_faults(WRITE_COIL_ON, _read_write_ctf_ep2000_callback, EPEVER_IP2000_TIMEOUT);
+      err = write_ep2000_clear_faults(COIL_ON, _read_write_ctf_ep2000_callback, EPEVER_IP2000_TIMEOUT);
 
       if (err == 0)
         msg = "Writting ON on EPEVER 2000 Clear the faults coil ...\n";

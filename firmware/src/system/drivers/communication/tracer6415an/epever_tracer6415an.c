@@ -142,7 +142,7 @@ FUNC_AS_JSON(
 #define TRACER6415AN_REAL_TIME_DATA_COPY_AND_ADVANCE_FINISH(dest) \
   TRACER6415AN_COPY_AND_FINISH(epever_tracer6415an_real_time_data_record, dest)
 
-static EP_TRACER6415AN_REAL_TIME_DATA epever_tracer6415an_real_time_data_record =  {0};
+static EP_TRACER6415AN_REAL_TIME_DATA epever_tracer6415an_real_time_data_record = {0};
 static epever_tracer6415an_real_time_data_cb tracer6415an_real_time_data_cb = NULL;
 
 static void rs485_epever_tracer6415an_real_time_data_receive(int status, MB_FUNCTION function, uint8_t *data, uint16_t data_size)
@@ -244,7 +244,7 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_real_time_data_record, battery_real_rated_power, 100)
 )
 
-static EP_TRACER6415AN_REAL_TIME_STATUS epever_tracer6415an_real_time_status_record =  {0};
+static EP_TRACER6415AN_REAL_TIME_STATUS epever_tracer6415an_real_time_status_record = {0};
 static epever_tracer6415an_real_time_status_cb tracer6415an_real_time_status_cb = NULL;
 
 #define TRACER6415AN_REAL_TIME_STATUS_COPY_AND_ADVANCE(dest) \
@@ -536,9 +536,13 @@ FUNC_AS_JSON(
   REAL_FROM_U32(epever_tracer6415an_statistical_parameters_record, battery_current, 100)
 )
 
-static EP_TRACER6415AN_SETTING_PARAMETERS epever_tracer6415an_setting_parameters_record =  {0};
+static EP_TRACER6415AN_SETTING_PARAMETERS epever_tracer6415an_setting_parameters_record = {0};
 //
 static epever_tracer6415an_setting_parameters_cb tracer6415an_setting_parameters_cb = NULL;
+
+static epever_tracer6415an_switch_values_cb tracer6415an_switch_values_cb = NULL;
+
+static EP_TRACER6415AN_SWITCH_VALUES epever_tracer6415an_swittch_values_record = {0};
 
 #define TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(dest) \
   TRACER6415AN_COPY_AND_ADVANCE_N(epever_tracer6415an_setting_parameters_record, dest, sizeof(epever_tracer6415an_setting_parameters_record.dest))
@@ -914,6 +918,50 @@ FUNC_AS_JSON(
     epever_tracer6415an_setting_parameters_record.management_modes_of_battery_charging_and_discharging
   )
 )
+
+static void rs485_epever_tracer6415an_switch_values_receive(int status, MB_FUNCTION function, uint8_t *data, uint16_t data_size)
+{
+  (void)function;
+
+  if ((epever_tracer6415an_err = status) == MASTER_TRANSFER_SUCCESS) {
+      if (EP_SWITCH_VALUES_READ_ELEMENTS == data_size) { // Is redundant. ModBus checker guarantees that element has same size
+        //TODO add MB_FUNCTION READ AND COMPARE
+      
+
+        epever_tracer6415an_err = 0; // Success
+      } else
+        epever_tracer6415an_err = E_EPEVER_TRACER_6415AN_SWITCH_VALUES_ELEM_NOT_MATCH;
+  }
+
+  if (tracer6415an_switch_values_cb)
+    tracer6415an_switch_values_cb(&epever_tracer6415an_err, &epever_tracer6415an_swittch_values_record);
+  else
+    error_handler(E_EPEVER_TRACER_6415AN_ILLEGAL_CALLBACK_SWITCH_VALUES_RECEIVE);
+
+  tracer6415an_switch_values_cb = NULL;
+  sys_unlock(&epever_tracer6415an_lock);
+}
+
+int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb callback, uint32_t wait_unlock_timeout)
+{
+  TIMEOUT_MS timeout_ms;
+
+  tracer6415an_switch_values_cb = NULL;
+  if (sys_try_lock(&epever_tracer6415an_lock, &timeout_ms, wait_unlock_timeout, NULL)) {
+
+    tracer6415an_switch_values_cb = callback;
+    epever_tracer6415an_err = MASTER_READ_COILS(EPEVER_TRACER6414AN_SLAVE_ADDRESS, EP_SWITCH_VALUES_INITIAL_ADDRESS, EP_SWITCH_VALUES_ELEMENTS, EPEVER_TRACER6414AN_TIMEOUT, rs485_epever_tracer6415an_switch_values_receive); 
+
+    if (epever_tracer6415an_err) {
+      tracer6415an_switch_values_cb = NULL;
+      sys_unlock(&epever_tracer6415an_lock);
+    }
+
+  } else
+    epever_tracer6415an_err = E_EPEVER_TRACER_6415AN_SWITCH_VALUES_BUSY;
+
+  return epever_tracer6415an_err;  
+}
 
 #undef _SELECT_ITEM
 #undef REAL_FROM_U32
