@@ -151,6 +151,7 @@ _Static_assert(EP_TRACER6415AN_SETTING_PARAMETERS_END_ADDRESS > EP_TRACER6415AN_
 //Read Coils (0x01) and Write Single Coil(0x05)
 // USED FOR WRITING SINGLE COIL
 struct ep_switch_values_t {
+  uint16_t _result; // Result of write single coil
   uint16_t charging_device;
   uint16_t output_control_mode;
   uint16_t manual_control_the_load;
@@ -169,7 +170,7 @@ typedef struct {
 #define EP_SWITCH_VALUES_INITIAL_ADDRESS 0x0000
 #define EP_SWITCH_VALUES_END_ADDRESS 0x0014
 _Static_assert(EP_SWITCH_VALUES_END_ADDRESS > EP_SWITCH_VALUES_INITIAL_ADDRESS, "Wrong start/end EP_SWITCH_VALUES address range");
-#define EP_SWITCH_VALUES_ELEMENTS (EP_SWITCH_VALUES_INITIAL_ADDRESS - EP_SWITCH_VALUES_END_ADDRESS + 1)
+#define EP_SWITCH_VALUES_ELEMENTS (EP_SWITCH_VALUES_END_ADDRESS - EP_SWITCH_VALUES_INITIAL_ADDRESS + 1)
 #define EP_SWITCH_VALUES_READ_ELEMENTS ((EP_SWITCH_VALUES_ELEMENTS / 8) + (EP_SWITCH_VALUES_ELEMENTS % 8))
 
 typedef void (*epever_tracer6415an_statistical_parameters_cb)(int *, EP_TRACER6415AN_STATISTICAL_PARAMETERS *);

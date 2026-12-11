@@ -542,7 +542,10 @@ static epever_tracer6415an_setting_parameters_cb tracer6415an_setting_parameters
 
 static epever_tracer6415an_switch_values_cb tracer6415an_switch_values_cb = NULL;
 
-static EP_TRACER6415AN_SWITCH_VALUES epever_tracer6415an_swittch_values_record = {0};
+static EP_TRACER6415AN_SWITCH_VALUES epever_tracer6415an_switch_values_record = {0};
+
+#define TRACER6415AN_SWITCH_VALUES_COPY_AND_ADVANCE(dest) \
+  TRACER6415AN_COPY_AND_ADVANCE_N(epever_tracer6415an_switch_values_record, dest, sizeof(epever_tracer6415an_switch_values_record.dest))
 
 #define TRACER6415AN_SETTING_PARAMETERS_COPY_AND_ADVANCE(dest) \
   TRACER6415AN_COPY_AND_ADVANCE_N(epever_tracer6415an_setting_parameters_record, dest, sizeof(epever_tracer6415an_setting_parameters_record.dest))
@@ -924,17 +927,17 @@ static void rs485_epever_tracer6415an_switch_values_receive(int status, MB_FUNCT
   (void)function;
 
   if ((epever_tracer6415an_err = status) == MASTER_TRANSFER_SUCCESS) {
-      if (EP_SWITCH_VALUES_READ_ELEMENTS == data_size) { // Is redundant. ModBus checker guarantees that element has same size
-        //TODO add MB_FUNCTION READ AND COMPARE
-      
-
-        epever_tracer6415an_err = 0; // Success
+      epever_tracer6415an_err = 0; // Success
+      if ((EP_SWITCH_VALUES_READ_ELEMENTS == data_size) && (function == READ_COILS))
+        memcpy(&epever_tracer6415an_switch_values_record._read, data, EP_SWITCH_VALUES_READ_ELEMENTS);
+      else if ((data_size == sizeof(epever_tracer6415an_switch_values_record._write._result)) && (function == WRITE_SINGLE_COIL)) {
+        memcpy((void *)&epever_tracer6415an_switch_values_record._write._result, data, sizeof(epever_tracer6415an_switch_values_record._write._result));
       } else
         epever_tracer6415an_err = E_EPEVER_TRACER_6415AN_SWITCH_VALUES_ELEM_NOT_MATCH;
   }
 
   if (tracer6415an_switch_values_cb)
-    tracer6415an_switch_values_cb(&epever_tracer6415an_err, &epever_tracer6415an_swittch_values_record);
+    tracer6415an_switch_values_cb(&epever_tracer6415an_err, &epever_tracer6415an_switch_values_record);
   else
     error_handler(E_EPEVER_TRACER_6415AN_ILLEGAL_CALLBACK_SWITCH_VALUES_RECEIVE);
 
