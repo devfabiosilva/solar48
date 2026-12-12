@@ -246,7 +246,10 @@ _Static_assert(sizeof(HELP_USAGE07_3) < APP_TX_DATA_SIZE, "HELP_USAGE07_3 Help t
 #define HELP_USAGE07_4    "\nrd_tr6415_setting_param            -> Read TRACER 6415AN setting params.\n"
 _Static_assert(sizeof(HELP_USAGE07_4) < APP_TX_DATA_SIZE, "HELP_USAGE07_4 Help too long");
 
- #define EPEVER_TRACER6415AN_COUNT 5
+#define HELP_USAGE07_5    "\nrd_tr6415_switch_values            -> Read TRACER 6415AN read switch values.\n"
+_Static_assert(sizeof(HELP_USAGE07_5) < APP_TX_DATA_SIZE, "HELP_USAGE07_5 Help too long");
+
+ #define EPEVER_TRACER6415AN_COUNT 6
 #else
  #define EPEVER_TRACER6415AN_COUNT 0
 #endif
@@ -260,7 +263,7 @@ CMD_BEGIN_NOARG(help)
 #endif
     HELP_USAGE06,
 #ifdef EPEVER_TRACER6415AN
-    HELP_USAGE07, HELP_USAGE07_1, HELP_USAGE07_2, HELP_USAGE07_3, HELP_USAGE07_4,
+    HELP_USAGE07, HELP_USAGE07_1, HELP_USAGE07_2, HELP_USAGE07_3, HELP_USAGE07_4, HELP_USAGE07_5,
 #endif
     NULL};
   size_t help_usage_len[] = {
@@ -273,7 +276,7 @@ CMD_BEGIN_NOARG(help)
     sizeof(HELP_USAGE06) - 1,
 
 #ifdef EPEVER_TRACER6415AN
-    sizeof(HELP_USAGE07) - 1, sizeof(HELP_USAGE07_1) - 1, sizeof(HELP_USAGE07_2) - 1, sizeof(HELP_USAGE07_3) - 1, sizeof(HELP_USAGE07_4) - 1,
+    sizeof(HELP_USAGE07) - 1, sizeof(HELP_USAGE07_1) - 1, sizeof(HELP_USAGE07_2) - 1, sizeof(HELP_USAGE07_3) - 1, sizeof(HELP_USAGE07_4) - 1, sizeof(HELP_USAGE07_5) - 1
 #endif
   };
 
@@ -595,6 +598,29 @@ CMD_BEGIN_NOARG(rd_tr6415_setting_param)
     usb_printf("Reading TRACER 6415AN setting parameters ...\n");
   else
     usb_printf("rs485_epever_tracer6415an_setting_parameters error %d\n", err);
+
+CMD_END
+
+static void _rd_tr6415_rd_switch_values_callback(int *err, EP_TRACER6415AN_SWITCH_VALUES *data)
+{
+  (void)data;
+
+  if (*err == 0) {
+    char buf[256];
+    usb_printf("%s", rs485_epever_tracer6415an_rd_switch_values_as_json(buf, sizeof(buf), NULL));
+  } else
+    usb_printf("_rd_tr6415_rd_switch_values_callback error %d\n", *err);
+
+}
+
+CMD_BEGIN_NOARG(rd_tr6415_switch_values)
+
+  int err = rs485_epever_tracer6415an_rd_switch_values(_rd_tr6415_rd_switch_values_callback, EPEVER_TRACER6415AN_TIMEOUT);
+
+  if (err == 0)
+    usb_printf("Reading TRACER 6415AN switch values ...\n");
+  else
+    usb_printf("rs485_epever_tracer6415an_rd_switch_values error %d\n", err);
 
 CMD_END
 

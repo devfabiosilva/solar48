@@ -180,11 +180,12 @@ typedef void (*epever_tracer6415an_setting_parameters_cb)(int *, EP_TRACER6415AN
 int rs485_epever_tracer6415an_setting_parameters(epever_tracer6415an_setting_parameters_cb, uint32_t);
 
 typedef void (*epever_tracer6415an_switch_values_cb)(int *, EP_TRACER6415AN_SWITCH_VALUES *);
-int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb, uint32_t);
+int rs485_epever_tracer6415an_rd_switch_values(epever_tracer6415an_switch_values_cb, uint32_t);
 
 char *rs485_epever_tracer6415an_read_rated_datum_as_json(char *, size_t, int *);
 char *rs485_epever_tracer6415an_real_time_data_as_json(char *, size_t, int *);
 char *rs485_epever_tracer6415an_real_time_status_as_json(char *, size_t, int *);
 char *rs485_epever_tracer6415an_statistical_parameters_as_json(char *, size_t, int *);
 char *rs485_epever_tracer6415an_setting_parameters_as_json(char *, size_t, int *);
+char *rs485_epever_tracer6415an_rd_switch_values_as_json(char *, size_t , int *);
 #endif

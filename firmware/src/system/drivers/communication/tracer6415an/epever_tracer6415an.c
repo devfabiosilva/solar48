@@ -922,7 +922,7 @@ FUNC_AS_JSON(
   )
 )
 
-static void rs485_epever_tracer6415an_switch_values_receive(int status, MB_FUNCTION function, uint8_t *data, uint16_t data_size)
+static void rs485_epever_tracer6415an_rd_switch_values_receive(int status, MB_FUNCTION function, uint8_t *data, uint16_t data_size)
 {
   (void)function;
 
@@ -945,7 +945,7 @@ static void rs485_epever_tracer6415an_switch_values_receive(int status, MB_FUNCT
   sys_unlock(&epever_tracer6415an_lock);
 }
 
-int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb callback, uint32_t wait_unlock_timeout)
+int rs485_epever_tracer6415an_rd_switch_values(epever_tracer6415an_switch_values_cb callback, uint32_t wait_unlock_timeout)
 {
   TIMEOUT_MS timeout_ms;
 
@@ -953,7 +953,7 @@ int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb
   if (sys_try_lock(&epever_tracer6415an_lock, &timeout_ms, wait_unlock_timeout, NULL)) {
 
     tracer6415an_switch_values_cb = callback;
-    epever_tracer6415an_err = MASTER_READ_COILS(EPEVER_TRACER6414AN_SLAVE_ADDRESS, EP_SWITCH_VALUES_INITIAL_ADDRESS, EP_SWITCH_VALUES_ELEMENTS, EPEVER_TRACER6414AN_TIMEOUT, rs485_epever_tracer6415an_switch_values_receive); 
+    epever_tracer6415an_err = MASTER_READ_COILS(EPEVER_TRACER6414AN_SLAVE_ADDRESS, EP_SWITCH_VALUES_INITIAL_ADDRESS, EP_SWITCH_VALUES_ELEMENTS, EPEVER_TRACER6414AN_TIMEOUT, rs485_epever_tracer6415an_rd_switch_values_receive); 
 
     if (epever_tracer6415an_err) {
       tracer6415an_switch_values_cb = NULL;
@@ -965,6 +965,32 @@ int rs485_epever_tracer6415an_switch_values(epever_tracer6415an_switch_values_cb
 
   return epever_tracer6415an_err;  
 }
+
+FUNC_AS_JSON(
+  rs485_epever_tracer6415an_rd_switch_values,
+  ,
+  E_EPEVER_TRACER_6415AN_RD_SWITCH_VALUES
+  ,
+  "{"
+  "  \"ChargingDevice\": %s,"
+  "  \"OutputControlMode\": %s,"
+  "  \"ManualControlTheLoad\": %s,"
+  "  \"DefaultControlTheLoad\": %s,"
+  "  \"EnableLoadTestMode\": %s,"
+  "  \"ForceTheLoad\": %s,"
+  "  \"RestoreSystemDefaults\": %s,"
+  "  \"ClearGeneratingElectricityStatistics\": %s"
+  "}"
+  ,
+  epever_tracer6415an_switch_values_record._read[0]&0b10000000?"On":"Off",
+  epever_tracer6415an_switch_values_record._read[0]&0b01000000?"Manual":"Automatic",
+  epever_tracer6415an_switch_values_record._read[0]&0b00100000?"Manual on":"Manual off",
+  epever_tracer6415an_switch_values_record._read[0]&0b00010000?"Manual on":"Manual off",
+  epever_tracer6415an_switch_values_record._read[0]&0b00000100?"Enable":"Disable",
+  epever_tracer6415an_switch_values_record._read[0]&0b00000010?"On":"Off",
+  epever_tracer6415an_switch_values_record._read[2]&0b00010000?"yes":"no",
+  epever_tracer6415an_switch_values_record._read[2]&0b00001000?"Clear":"Not Clear"
+)
 
 #undef _SELECT_ITEM
 #undef REAL_FROM_U32
